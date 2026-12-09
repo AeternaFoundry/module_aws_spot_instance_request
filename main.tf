@@ -2,28 +2,6 @@ resource "aws_spot_instance_request" "spot_instance_requests" {
   for_each = var.spot_instance_requests
 
   ami                                  = each.value.ami
-  placement_partition_number           = each.value.placement_partition_number
-  private_ip                           = each.value.private_ip
-  region                               = each.value.region
-  secondary_private_ips                = each.value.secondary_private_ips
-  security_groups                      = each.value.security_groups
-  source_dest_check                    = each.value.source_dest_check
-  spot_price                           = each.value.spot_price
-  spot_type                            = each.value.spot_type
-  placement_group_id                   = each.value.placement_group_id
-  subnet_id                            = each.value.subnet_id
-  tags_all                             = each.value.tags_all
-  tenancy                              = each.value.tenancy
-  user_data                            = each.value.user_data
-  user_data_base64                     = each.value.user_data_base64
-  user_data_replace_on_change          = each.value.user_data_replace_on_change
-  valid_from                           = each.value.valid_from
-  valid_until                          = each.value.valid_until
-  volume_tags                          = each.value.volume_tags
-  tags                                 = each.value.tags
-  vpc_security_group_ids               = each.value.vpc_security_group_ids
-  placement_group                      = each.value.placement_group
-  launch_group                         = each.value.launch_group
   associate_public_ip_address          = each.value.associate_public_ip_address
   availability_zone                    = each.value.availability_zone
   disable_api_stop                     = each.value.disable_api_stop
@@ -32,8 +10,8 @@ resource "aws_spot_instance_request" "spot_instance_requests" {
   enable_primary_ipv6                  = each.value.enable_primary_ipv6
   force_destroy                        = each.value.force_destroy
   get_password_data                    = each.value.get_password_data
-  monitoring                           = each.value.monitoring
   hibernation                          = each.value.hibernation
+  host_id                              = each.value.host_id
   host_resource_group_arn              = each.value.host_resource_group_arn
   iam_instance_profile                 = each.value.iam_instance_profile
   instance_initiated_shutdown_behavior = each.value.instance_initiated_shutdown_behavior
@@ -42,7 +20,29 @@ resource "aws_spot_instance_request" "spot_instance_requests" {
   ipv6_address_count                   = each.value.ipv6_address_count
   ipv6_addresses                       = each.value.ipv6_addresses
   key_name                             = each.value.key_name
-  host_id                              = each.value.host_id
+  launch_group                         = each.value.launch_group
+  monitoring                           = each.value.monitoring
+  placement_group                      = each.value.placement_group
+  placement_group_id                   = each.value.placement_group_id
+  placement_partition_number           = each.value.placement_partition_number
+  private_ip                           = each.value.private_ip
+  region                               = each.value.region
+  secondary_private_ips                = each.value.secondary_private_ips
+  security_groups                      = each.value.security_groups
+  source_dest_check                    = each.value.source_dest_check
+  spot_price                           = each.value.spot_price
+  spot_type                            = each.value.spot_type
+  subnet_id                            = each.value.subnet_id
+  tags                                 = each.value.tags
+  tags_all                             = each.value.tags_all
+  tenancy                              = each.value.tenancy
+  user_data                            = each.value.user_data
+  user_data_base64                     = each.value.user_data_base64
+  user_data_replace_on_change          = each.value.user_data_replace_on_change
+  valid_from                           = each.value.valid_from
+  valid_until                          = each.value.valid_until
+  volume_tags                          = each.value.volume_tags
+  vpc_security_group_ids               = each.value.vpc_security_group_ids
   wait_for_fulfillment                 = each.value.wait_for_fulfillment
 
   dynamic "capacity_reservation_specification" {
@@ -178,6 +178,15 @@ resource "aws_spot_instance_request" "spot_instance_requests" {
       network_card_index       = secondary_network_interface.value.network_card_index
       private_ip_address_count = secondary_network_interface.value.private_ip_address_count
       secondary_subnet_id      = secondary_network_interface.value.secondary_subnet_id
+    }
+  }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
     }
   }
 }
